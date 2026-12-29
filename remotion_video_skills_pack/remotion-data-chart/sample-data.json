@@ -1,0 +1,64 @@
+{
+  "title": "월별 신규 구독자 수",
+  "subtitle": "단위: 명 · 2026년",
+  "source": "자체 집계",
+  "unit": "명",
+  "bars": [
+    {
+      "label": "1월",
+      "value": 32
+    },
+    {
+      "label": "2월",
+      "value": 48
+    },
+    {
+      "label": "3월",
+      "value": 41
+    },
+    {
+      "label": "4월",
+      "value": 76
+    },
+    {
+      "label": "5월",
+      "value": 92
+    }
+  ],
+  "highlightIndex": 4,
+  "linePoints": [
+    [
+      80,
+      420
+    ],
+    [
+      340,
+      360
+    ],
+    [
+      600,
+      380
+    ],
+    [
+      860,
+      220
+    ],
+    [
+      1120,
+      120
+    ]
+  ],
+  "rank": [
+    {
+      "label": "4월",
+      "before": 2,
+      "after": 1
+    },
+    {
+      "label": "5월",
+      "before": 1,
+      "after": 2
+    }
+  ],
+  "takeaway": "5월 92명, 4월보다 +21%"
+}

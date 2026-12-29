@@ -1,0 +1,16 @@
+{
+  "productName": "데일리 수분 크림",
+  "tag": "NEW",
+  "points": [
+    "24시간 보습",
+    "민감성 테스트 완료",
+    "식물 유래 성분"
+  ],
+  "listPrice": 29000,
+  "discount": 30,
+  "salePrice": 20300,
+  "cta": "지금 주문하기",
+  "period": "오늘 24시까지",
+  "showAdBadge": true,
+  "accent": "#FFD43B"
+}

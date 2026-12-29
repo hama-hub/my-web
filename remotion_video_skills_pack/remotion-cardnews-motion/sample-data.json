@@ -1,0 +1,68 @@
+{
+  "slides": [
+    {
+      "eyebrow": "공부 습관",
+      "title": "하루 20분 공부법",
+      "bullets": [
+        "꾸준함이 이기는 3가지 습관"
+      ],
+      "layout": "cover",
+      "accent": "#3D6BF5",
+      "bg": "#F6F1E7"
+    },
+    {
+      "eyebrow": "01 · 장소",
+      "title": "시간이 아니라 장소를 정하세요",
+      "bullets": [
+        "같은 카페, 같은 자리",
+        "책상에는 책만 올려두기"
+      ],
+      "layout": "a",
+      "accent": "#3D6BF5",
+      "bg": "#F6F1E7"
+    },
+    {
+      "eyebrow": "02 · 반복",
+      "title": "20분은 짧아도 매일",
+      "bullets": [
+        "타이머 20분",
+        "끝나면 체크 표시"
+      ],
+      "layout": "b",
+      "accent": "#10A37F",
+      "bg": "#F6F1E7"
+    },
+    {
+      "eyebrow": "숫자로 보면",
+      "title": "20분 × 30일",
+      "stat": "10시간",
+      "bullets": [
+        "한 달이면 10시간"
+      ],
+      "layout": "stat",
+      "accent": "#FFD43B",
+      "bg": "#0E1A2B"
+    },
+    {
+      "eyebrow": "03 · 정리",
+      "title": "어제 배운 것을 오늘 한 줄로",
+      "bullets": [
+        "한 줄 요약",
+        "다음 날 첫 3분 복습"
+      ],
+      "layout": "a",
+      "accent": "#F26B3A",
+      "bg": "#F6F1E7"
+    },
+    {
+      "eyebrow": "오늘부터",
+      "title": "20분, 지금 시작하기",
+      "bullets": [
+        "저장 · 공유"
+      ],
+      "layout": "cta",
+      "accent": "#3D6BF5",
+      "bg": "#E7EDFF"
+    }
+  ]
+}

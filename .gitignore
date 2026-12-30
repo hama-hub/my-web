@@ -4,4 +4,4 @@ out/
 .env.*
 
 *.zip
-public/*.mp3
+*.mp3

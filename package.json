@@ -6,6 +6,7 @@
     "sync": "node studio/sync.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "4.2.0",
     "@paper-design/shaders-react": "^0.0.84",
     "@remotion/captions": "4.0.551",
     "@remotion/cli": "4.0.551",
@@ -16,6 +17,7 @@
     "@remotion/paths": "4.0.551",
     "@remotion/rounded-text-box": "4.0.551",
     "@remotion/transitions": "4.0.551",
+    "@remotion/whisper-webgpu": "4.0.551",
     "@types/culori": "4.0.1",
     "@types/three": "0.182.0",
     "3d-tiles-renderer": "0.5.5",

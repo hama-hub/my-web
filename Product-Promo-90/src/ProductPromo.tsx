@@ -1,6 +1,10 @@
+import { BasicCaptions } from './basic-captions.element';
+import { Audio as Audio2 } from '@remotion/media';
+import { ProductPromo as ProductPromoComposition } from '../../Product-Promo/src/ProductPromo';
 import React from 'react';
 import {
 	AbsoluteFill,
+	Audio,
 	Img,
 	random,
 	staticFile,
@@ -9,6 +13,8 @@ import {
 	spring,
 	useCurrentFrame,
 	useVideoConfig,
+	Sequence,
+	Interactive,
 } from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
@@ -55,6 +61,13 @@ export const productPromoSchema = z.object({
 	}),
 	// 디테일컷 6장 설명(사진에 보이는 부분만)
 	details: z.array(z.string()).length(6),
+	// 자막(ms 단위). Studio에서 문구·시간을 바로 고칠 수 있다.
+	// 내레이션 파일(public 폴더 안 이름)과 음량 0~1. 0이면 소리 없음.
+	// 요약본 에이든: promo90-aiden-summary.mp3 · 자막 읽기 소희: promo90-sohee.mp3
+	narrationFile: z.string(),
+	narrationVolume: z.number().min(0).max(1),
+	showCaptions: z.boolean(),
+	captions: z.array(z.object({text: z.string(), startMs: z.number().min(0), endMs: z.number().min(0)})),
 	showAdBadge: z.boolean(),
 });
 
@@ -1043,6 +1056,23 @@ const CinemaOverlay: React.FC = () => {
 	);
 };
 
+// 자막: 화면 아래 가운데, 영화 자막처럼 명조체 크림색. 앞뒤 0.2초 페이드.
+const Subtitles: React.FC<{captions: ProductPromoProps['captions']}> = ({captions}) => {
+	const frame = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	const ms = (frame / fps) * 1000;
+	const cur = captions.find((c) => ms >= c.startMs && ms < c.endMs);
+	if (!cur) return null;
+	const op = Math.min(interpolate(ms, [cur.startMs, cur.startMs + 200], [0, 1], clamp), interpolate(ms, [cur.endMs - 200, cur.endMs], [1, 0], clamp));
+	return (
+		<div style={{position: 'absolute', left: 0, right: 0, bottom: 104, display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: op}}>
+			<div style={{maxWidth: 1400, padding: '10px 34px', borderRadius: 6, background: 'rgba(10,9,8,.55)', color: '#EFE6D6', fontSize: 46, fontWeight: 400, letterSpacing: 0.5, lineHeight: 1.35, textAlign: 'center', wordBreak: 'keep-all', textShadow: '0 2px 10px rgba(0,0,0,.6)'}}>
+				{cur.text}
+			</div>
+		</div>
+	);
+};
+
 const AdBadge: React.FC = () => (
 	<div style={{position: 'absolute', top: 40, right: 48, fontSize: 22, fontWeight: 400, color: C.sub, border: `2px solid ${C.sub}`, borderRadius: 8, padding: '2px 12px', opacity: 0.85, background: 'rgba(16,14,11,.6)'}}>
 		광고
@@ -1065,50 +1095,492 @@ export const ProductPromo: React.FC<ProductPromoProps> = (p) => {
 		<StorageVisual key="storage" color={p.colors[0]} />,
 	];
 	return (
-		<AbsoluteFill style={{fontFamily, color: C.ink, backgroundColor: C.bg}}>
-			<TransitionSeries>
-				<TransitionSeries.Sequence durationInFrames={SCENES.title} name="① 타이틀 · Pack Up">
-					<TitleScene {...p} />
-				</TransitionSeries.Sequence>
-				{p.points.map((pt, i) => (
-					<React.Fragment key={i}>
-						<TransitionSeries.Transition presentation={grain} timing={grainTiming} />
-						<TransitionSeries.Sequence durationInFrames={SCENES.point} name={`포인트 ${i + 1}`}>
-							<PointScene index={i} text={pt} visual={visuals[i]} />
-						</TransitionSeries.Sequence>
-					</React.Fragment>
-				))}
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.detail} name="⑥ 디테일 · The Details">
-					<DetailScene {...p} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.chart} name="⑥-2 판매량 차트">
-					<ChartScene {...p} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.reviews} name="⑦ 리뷰 · GitHub Stars">
-					<ReviewScene {...p} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.hype} name="⑦-2 Hype Reel · 릴스 홍보">
-					<HypeReelScene {...p} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.discount} name="⑧ 할인">
-					<DiscountScene {...p} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.follow} name="⑨ 공식 계정 · X Follow Card">
-					<FollowScene {...p} />
-				</TransitionSeries.Sequence>
-				<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
-				<TransitionSeries.Sequence durationInFrames={SCENES.cta} name="⑩ CTA">
-					<CtaScene {...p} />
-				</TransitionSeries.Sequence>
-			</TransitionSeries>
-			<CinemaOverlay />
-			{p.showAdBadge ? <AdBadge /> : null}
-		</AbsoluteFill>
+		<>
+			<AbsoluteFill style={{fontFamily, color: C.ink, backgroundColor: C.bg}}>
+				<TransitionSeries>
+					<TransitionSeries.Sequence durationInFrames={SCENES.title} name="① 타이틀 · Pack Up">
+						<TitleScene {...p} />
+					</TransitionSeries.Sequence>
+					{p.points.map((pt, i) => (
+						<React.Fragment key={i}>
+							<TransitionSeries.Transition presentation={grain} timing={grainTiming} />
+							<TransitionSeries.Sequence durationInFrames={SCENES.point} name={`포인트 ${i + 1}`}>
+								<PointScene index={i} text={pt} visual={visuals[i]} />
+							</TransitionSeries.Sequence>
+						</React.Fragment>
+					))}
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.detail} name="⑥ 디테일 · The Details">
+						<DetailScene {...p} />
+					</TransitionSeries.Sequence>
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.chart} name="⑥-2 판매량 차트">
+						<ChartScene {...p} />
+					</TransitionSeries.Sequence>
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.reviews} name="⑦ 리뷰 · GitHub Stars">
+						<ReviewScene {...p} />
+					</TransitionSeries.Sequence>
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.hype} name="⑦-2 Hype Reel · 릴스 홍보">
+						<HypeReelScene {...p} />
+					</TransitionSeries.Sequence>
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.discount} name="⑧ 할인">
+						<DiscountScene {...p} />
+					</TransitionSeries.Sequence>
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.follow} name="⑨ 공식 계정 · X Follow Card">
+						<FollowScene {...p} />
+					</TransitionSeries.Sequence>
+					<TransitionSeries.Transition presentation={fade()} timing={fadeTiming} />
+					<TransitionSeries.Sequence durationInFrames={SCENES.cta} name="⑩ CTA">
+						<CtaScene {...p} />
+					</TransitionSeries.Sequence>
+				</TransitionSeries>
+				{p.narrationVolume > 0 ? <Audio name="내레이션" src={staticFile(p.narrationFile)} volume={p.narrationVolume} /> : null}
+				<CinemaOverlay />
+				{p.showCaptions ? <Subtitles captions={p.captions} /> : null}
+				{p.showAdBadge ? <AdBadge /> : null}
+			</AbsoluteFill>
+			<CaptionedAudio durationInFrames={2700.06} />
+		</>
 	);
 };
+
+const CaptionedAudioInner = () => {
+	return (
+		<>
+			<Audio2 src={staticFile('ProductPromo90-요약-녹음목소리.mp3')} />
+			<BasicCaptions
+				captions={[
+					{
+						text: '작은',
+						startMs: 1100,
+						endMs: 1580,
+						timestampMs: 1340,
+						confidence: null,
+					},
+					{
+						text: ' 행복을',
+						startMs: 1580,
+						endMs: 1940,
+						timestampMs: 1760,
+						confidence: null,
+					},
+					{
+						text: ' 담는',
+						startMs: 1940,
+						endMs: 2420,
+						timestampMs: 2180,
+						confidence: null,
+					},
+					{
+						text: ' 가방,',
+						startMs: 2420,
+						endMs: 2920,
+						timestampMs: 2670,
+						confidence: null,
+					},
+					{
+						text: ' 룬웨아',
+						startMs: 3080,
+						endMs: 3640,
+						timestampMs: 3360,
+						confidence: null,
+					},
+					{
+						text: ' 데일리',
+						startMs: 3640,
+						endMs: 4300,
+						timestampMs: 3970,
+						confidence: null,
+					},
+					{
+						text: ' 백',
+						startMs: 4300,
+						endMs: 7660,
+						timestampMs: 5980,
+						confidence: null,
+					},
+					{
+						text: ' 저렴한',
+						startMs: 8160,
+						endMs: 8740,
+						timestampMs: 8450,
+						confidence: null,
+					},
+					{
+						text: ' 가격에',
+						startMs: 8740,
+						endMs: 9420,
+						timestampMs: 9080,
+						confidence: null,
+					},
+					{
+						text: ' 고르는',
+						startMs: 9420,
+						endMs: 9860,
+						timestampMs: 9640,
+						confidence: null,
+					},
+					{
+						text: ' 재미가',
+						startMs: 9860,
+						endMs: 10260,
+						timestampMs: 10060,
+						confidence: null,
+					},
+					{
+						text: ' 있는',
+						startMs: 10260,
+						endMs: 10580,
+						timestampMs: 10420,
+						confidence: null,
+					},
+					{
+						text: ' 다양한',
+						startMs: 10580,
+						endMs: 11160,
+						timestampMs: 10870,
+						confidence: null,
+					},
+					{
+						text: ' 컬러',
+						startMs: 11160,
+						endMs: 13080,
+						timestampMs: 12120,
+						confidence: null,
+					},
+					{
+						text: ' 튼튼한',
+						startMs: 20760,
+						endMs: 21580,
+						timestampMs: 21170,
+						confidence: null,
+					},
+					{
+						text: ' 내구성과',
+						startMs: 21580,
+						endMs: 22420,
+						timestampMs: 22000,
+						confidence: null,
+					},
+					{
+						text: ' 넉넉한',
+						startMs: 22420,
+						endMs: 23080,
+						timestampMs: 22750,
+						confidence: null,
+					},
+					{
+						text: ' 수납공간까지',
+						startMs: 23080,
+						endMs: 24160,
+						timestampMs: 23620,
+						confidence: null,
+					},
+					{
+						text: ' 갖췄어요.',
+						startMs: 24160,
+						endMs: 25260,
+						timestampMs: 24710,
+						confidence: null,
+					},
+					{
+						text: ' 장식부터',
+						startMs: 33940,
+						endMs: 34900,
+						timestampMs: 34420,
+						confidence: null,
+					},
+					{
+						text: ' 바닥',
+						startMs: 34900,
+						endMs: 35240,
+						timestampMs: 35070,
+						confidence: null,
+					},
+					{
+						text: ' 진까지',
+						startMs: 35240,
+						endMs: 36440,
+						timestampMs: 35840,
+						confidence: null,
+					},
+					{
+						text: ' 디테일',
+						startMs: 36440,
+						endMs: 37000,
+						timestampMs: 36720,
+						confidence: null,
+					},
+					{
+						text: ' 하나하나',
+						startMs: 37000,
+						endMs: 37660,
+						timestampMs: 37330,
+						confidence: null,
+					},
+					{
+						text: ' 꼼꼼하게',
+						startMs: 37660,
+						endMs: 40080,
+						timestampMs: 38870,
+						confidence: null,
+					},
+					{
+						text: ' 가장',
+						startMs: 43020,
+						endMs: 43340,
+						timestampMs: 43180,
+						confidence: null,
+					},
+					{
+						text: ' 많이',
+						startMs: 43340,
+						endMs: 43580,
+						timestampMs: 43460,
+						confidence: null,
+					},
+					{
+						text: ' 팔린',
+						startMs: 43580,
+						endMs: 43980,
+						timestampMs: 43780,
+						confidence: null,
+					},
+					{
+						text: ' 가방',
+						startMs: 43980,
+						endMs: 44480,
+						timestampMs: 44230,
+						confidence: null,
+					},
+					{
+						text: ' 데일리',
+						startMs: 44480,
+						endMs: 45160,
+						timestampMs: 44820,
+						confidence: null,
+					},
+					{
+						text: ' 100',
+						startMs: 45160,
+						endMs: 47440,
+						timestampMs: 46300,
+						confidence: null,
+					},
+					{
+						text: ' 구매',
+						startMs: 52220,
+						endMs: 52560,
+						timestampMs: 52390,
+						confidence: null,
+					},
+					{
+						text: ' 후기',
+						startMs: 52560,
+						endMs: 53020,
+						timestampMs: 52790,
+						confidence: null,
+					},
+					{
+						text: ' 평점은',
+						startMs: 53020,
+						endMs: 53700,
+						timestampMs: 53360,
+						confidence: null,
+					},
+					{
+						text: ' 4',
+						startMs: 53700,
+						endMs: 53840,
+						timestampMs: 53770,
+						confidence: null,
+					},
+					{
+						text: '.8점이에요',
+						startMs: 53840,
+						endMs: 56900,
+						timestampMs: 55370,
+						confidence: null,
+					},
+					{
+						text: ' 릴스로도',
+						startMs: 60640,
+						endMs: 61360,
+						timestampMs: 61000,
+						confidence: null,
+					},
+					{
+						text: ' 만나보세요',
+						startMs: 61360,
+						endMs: 63900,
+						timestampMs: 62630,
+						confidence: null,
+					},
+					{
+						text: ' 30',
+						startMs: 67380,
+						endMs: 67940,
+						timestampMs: 67660,
+						confidence: null,
+					},
+					{
+						text: '%',
+						startMs: 67940,
+						endMs: 67960,
+						timestampMs: 67950,
+						confidence: null,
+					},
+					{
+						text: ' 할인',
+						startMs: 68180,
+						endMs: 69020,
+						timestampMs: 68600,
+						confidence: null,
+					},
+					{
+						text: ' 23',
+						startMs: 69020,
+						endMs: 69260,
+						timestampMs: 69140,
+						confidence: null,
+					},
+					{
+						text: ',000원',
+						startMs: 69260,
+						endMs: 69980,
+						timestampMs: 69620,
+						confidence: null,
+					},
+					{
+						text: ' 지금',
+						startMs: 67120,
+						endMs: 67460,
+						timestampMs: 67290,
+						confidence: null,
+					},
+					{
+						text: ' 30',
+						startMs: 67460,
+						endMs: 67920,
+						timestampMs: 67690,
+						confidence: null,
+					},
+					{
+						text: '%',
+						startMs: 67920,
+						endMs: 67940,
+						timestampMs: 67930,
+						confidence: null,
+					},
+					{
+						text: ' 할인',
+						startMs: 68180,
+						endMs: 68800,
+						timestampMs: 68490,
+						confidence: null,
+					},
+					{
+						text: ' 2300원',
+						startMs: 68800,
+						endMs: 71980,
+						timestampMs: 70390,
+						confidence: null,
+					},
+					{
+						text: ' 공식',
+						startMs: 75140,
+						endMs: 75500,
+						timestampMs: 75320,
+						confidence: null,
+					},
+					{
+						text: ' 계정을',
+						startMs: 75500,
+						endMs: 76020,
+						timestampMs: 75760,
+						confidence: null,
+					},
+					{
+						text: ' 팔로우하고',
+						startMs: 76020,
+						endMs: 77000,
+						timestampMs: 76510,
+						confidence: null,
+					},
+					{
+						text: ' 새',
+						startMs: 77000,
+						endMs: 77240,
+						timestampMs: 77120,
+						confidence: null,
+					},
+					{
+						text: ' 소식을',
+						startMs: 77240,
+						endMs: 77680,
+						timestampMs: 77460,
+						confidence: null,
+					},
+					{
+						text: ' 받아',
+						startMs: 77680,
+						endMs: 78060,
+						timestampMs: 77870,
+						confidence: null,
+					},
+					{
+						text: ' 보세요.',
+						startMs: 78060,
+						endMs: 78820,
+						timestampMs: 78440,
+						confidence: null,
+					},
+					{
+						text: ' 룬에아',
+						startMs: 81720,
+						endMs: 82300,
+						timestampMs: 82010,
+						confidence: null,
+					},
+					{
+						text: ' 데일리',
+						startMs: 82300,
+						endMs: 82840,
+						timestampMs: 82570,
+						confidence: null,
+					},
+					{
+						text: ' 백',
+						startMs: 82840,
+						endMs: 83480,
+						timestampMs: 83160,
+						confidence: null,
+					},
+					{
+						text: ' 지금',
+						startMs: 83480,
+						endMs: 83720,
+						timestampMs: 83600,
+						confidence: null,
+					},
+					{
+						text: ' 주문하세요.',
+						startMs: 83720,
+						endMs: 84440,
+						timestampMs: 84080,
+						confidence: null,
+					},
+				]}
+			/>
+		</>
+	);
+};
+
+export const CaptionedAudio = Interactive.create({
+	Component: CaptionedAudioInner,
+	layout: 'absolute-fill',
+});
